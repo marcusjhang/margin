@@ -15,6 +15,7 @@ agents:
   review:
     prompt: agents/review.md
 gates:
+  code_review: { max_highs: 2, max_rounds: 5 }
   spec_approval: true
   verify_quorum: 2
 limits:
