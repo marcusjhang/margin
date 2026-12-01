@@ -10,10 +10,11 @@ A native macOS menu bar app that shows how much runway you have left across
   <img src="Docs/margin-popover-dark.png" width="330" alt="Margin popover in dark mode">
 </p>
 
-Margin is **local-first**: by default it reads only the usage data your tools
-already write to disk. No OAuth tokens are sent anywhere, no undocumented
-network endpoints, and no credential writeback. Every number is labelled with
-where it came from.
+Margin is **local-first**: it reuses the sign-in your Claude Code and Codex
+CLIs already created to ask each provider's own usage endpoint, and falls back
+to the usage files those tools write to disk. Tokens go only to the provider
+that issued them, Margin never refreshes or writes a credential, and no usage
+data leaves your Mac. Every number is labelled with where it came from.
 
 ## Why another usage meter?
 
@@ -30,32 +31,33 @@ now. This is milestone M2 — the local data layer and the interface.
 
 ## Install
 
-### Download
-
-Grab the latest `Margin-x.y.z.dmg` from
-[Releases](../../releases), open it, and drag **Margin** to Applications.
-
-> Releases are notarized when the maintainer's signing secrets are configured.
-> If you see a Gatekeeper warning on an unsigned build, right-click the app and
-> choose **Open** once, or run `xattr -dr com.apple.quarantine /Applications/Margin.app`.
-
-### Homebrew
-
-```sh
-# The release workflow publishes a ready-to-use `margin.rb` cask alongside each
-# DMG. Add it to your tap (or install the DMG directly).
-brew install --cask marcusjhang/margin/margin
-```
+There is no published release yet, so for now Margin is built from source.
 
 ### Build from source
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+Requires macOS 14+, Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```sh
 brew install xcodegen
 make run     # generate, build, and launch
 make test    # unit + local integration tests
 ```
+
+To build the same DMG a release would ship (unsigned unless signing env vars are
+set, see [Releasing](#releasing)):
+
+```sh
+VERSION=0.2.0 ./Scripts/package.sh   # writes dist/Margin-0.2.0.dmg
+```
+
+Open the DMG and drag **Margin** to Applications. An unsigned build triggers a
+Gatekeeper warning: right-click the app and choose **Open** once, or run
+`xattr -dr com.apple.quarantine /Applications/Margin.app`.
+
+### Download (from the first release)
+
+Once a `v*` tag is published, the release workflow attaches `Margin-x.y.z.dmg`
+and a `margin.rb` Homebrew cask to [Releases](../../releases).
 
 ## Where the data comes from
 

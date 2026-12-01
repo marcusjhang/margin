@@ -3,11 +3,26 @@ import XCTest
 
 /// The persisted "last known plan" fallback.
 final class PlanCacheScenariosTests: XCTestCase {
+    private var suites: [String] = []
+
     private func freshDefaults() -> UserDefaults {
         let suite = "margin.tests.plan.\(UUID().uuidString)"
+        suites.append(suite)
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         return defaults
+    }
+
+    /// Remove each test's defaults suite so no `margin.tests.plan.*.plist` is left in ~/Library/Preferences.
+    override func tearDown() {
+        for suite in suites {
+            UserDefaults.standard.removePersistentDomain(forName: suite)
+            let plist = FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent("Library/Preferences/\(suite).plist")
+            try? FileManager.default.removeItem(at: plist)
+        }
+        suites.removeAll()
+        super.tearDown()
     }
 
     func testStoresAndReturnsPlan() {

@@ -22,7 +22,7 @@ limits:
   max_attempts: 2
 feedback:
   upstream: marcusjhang/personal-software-factory
-  mode: 'auto'
+  mode: 'hint'
 classifier:
   provider: mock
   supervisor:
