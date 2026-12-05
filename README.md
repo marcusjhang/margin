@@ -20,14 +20,28 @@ data leaves your Mac. Every number is labelled with where it came from.
 
 Most menu bar meters show the same bars with the same naive extrapolation.
 Margin's direction is a **capacity copilot**: a single glance that tells you
-your *most constrained* resource, and eventually which provider to use right
-now. This is milestone M2 — the local data layer and the interface.
+your *most constrained* resource, then which provider to use right now, and
+warns you before a window runs out. This is milestone M4 — forecasts, routing
+advice, and low-runway notifications.
 
 - [x] **M0** — scaffold, XcodeGen, CI
 - [x] **M1** — local providers (Claude cache, Codex rollout logs)
 - [x] **M2** — menu bar glyph, popover, settings, provenance labels
-- [ ] **M3** — forecast engine + routing advisor + history
-- [ ] **M4** — widgets + notifications
+- [x] **M3** — forecast engine + routing advisor + history
+- [x] **M4** — low-runway notifications
+
+### Later
+
+- WidgetKit widgets. Widgets need a signed build (and an App Group) to install
+  and refresh reliably, so they wait for a signed release.
+
+## Notifications
+
+Margin can post one local notification when a provider's binding window crosses
+80% or 95%, and when its forecast says it will cap before the reset. Each alert
+fires once per window per reset period. Right-click the menu bar icon and toggle
+**Notify when running low** (on by default); authorization is requested the
+first time an alert needs to be posted.
 
 ## Install
 
@@ -47,7 +61,7 @@ To build the same DMG a release would ship (unsigned unless signing env vars are
 set, see [Releasing](#releasing)):
 
 ```sh
-VERSION=0.2.0 ./Scripts/package.sh   # writes dist/Margin-0.2.0.dmg
+VERSION=1.0.0 ./Scripts/package.sh   # writes dist/Margin-1.0.0.dmg
 ```
 
 Open the DMG and drag **Margin** to Applications. An unsigned build triggers a
@@ -130,7 +144,7 @@ make generate   # regenerate Margin.xcodeproj from project.yml
 make build
 make test
 make run
-VERSION=0.2.0 ./Scripts/package.sh   # build a DMG into dist/
+VERSION=1.0.0 ./Scripts/package.sh   # build a DMG into dist/
 ```
 
 Render the UI without launching the app:
@@ -142,7 +156,7 @@ xcodebuild -scheme MarginPreview -configuration Debug -derivedDataPath .build bu
 
 ### Releasing
 
-Push a tag (`v0.2.0`). `.github/workflows/release.yml` builds the DMG and
+Push a tag (`v1.0.0`). `.github/workflows/release.yml` builds the DMG and
 attaches it to a GitHub Release. Add these repository secrets to sign and
 notarize (all optional):
 

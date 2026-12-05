@@ -3,7 +3,7 @@
 # Builds a Release .app and packages it into a distributable DMG.
 # Optionally code-signs and notarizes when the relevant env vars are present.
 #
-#   VERSION=0.2.0 ./Scripts/package.sh
+#   VERSION=1.0.0 ./Scripts/package.sh
 #
 # Signing / notarization env vars (all optional):
 #   DEVELOPER_ID_APPLICATION  e.g. "Developer ID Application: Your Name (TEAMID)"
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 APP_NAME="Margin"
-VERSION="${VERSION:-0.2.0}"
+VERSION="${VERSION:-1.0.0}"
 BUILD="${BUILD:-1}"
 DERIVED=".build-release"
 DIST="dist"
