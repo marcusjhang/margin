@@ -3,6 +3,7 @@ import Combine
 import MarginCore
 import MarginUI
 import SwiftUI
+import UserNotifications
 
 /// Receives tracking-area callbacks on behalf of the status item button.
 private final class HoverSentinel: NSResponder {
@@ -16,6 +17,7 @@ private final class HoverSentinel: NSResponder {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = UsageStore()
+    private let runwayAlerts = RunwayAlertPlanner()
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
     private var cancellables = Set<AnyCancellable>()
@@ -93,6 +95,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] snapshots in
                 self?.updateGlyph(snapshots)
+            }
+            .store(in: &cancellables)
+
+        // `advice` is assigned at the end of every analysis pass, after the
+        // snapshots and forecasts it was built from. Evaluating alerts here
+        // sees one consistent refresh instead of the pre-forecast snapshot.
+        store.$advice
+            .receive(on: RunLoop.main)
+            .dropFirst()
+            .sink { [weak self] _ in
+                self?.evaluateRunwayAlerts()
             }
             .store(in: &cancellables)
     }
@@ -210,6 +223,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let statusItem else { return }
         let menu = NSMenu()
         menu.addItem(withTitle: "Refresh", action: #selector(refreshNow), keyEquivalent: "r").target = self
+
+        let notify = NSMenuItem(
+            title: "Notify when running low",
+            action: #selector(toggleRunwayAlerts),
+            keyEquivalent: ""
+        )
+        notify.target = self
+        notify.state = runwayAlerts.isEnabled ? .on : .off
+        menu.addItem(notify)
+
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Margin", action: #selector(quit), keyEquivalent: "q").target = self
         statusItem.menu = menu
@@ -219,6 +242,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func refreshNow() {
         Task { await store.refresh(forceLive: true) }
+    }
+
+    @objc private func toggleRunwayAlerts() {
+        runwayAlerts.isEnabled.toggle()
+        // A toggle-on with a window already over a threshold should not have
+        // to wait for the next scheduled refresh.
+        if runwayAlerts.isEnabled {
+            evaluateRunwayAlerts()
+        }
+    }
+
+    // MARK: - Low-runway notifications
+
+    private func evaluateRunwayAlerts() {
+        let alerts = runwayAlerts.claimAlerts(snapshots: store.snapshots, forecasts: store.forecasts)
+        guard !alerts.isEmpty else { return }
+        Task { await post(alerts) }
+    }
+
+    /// Authorization is requested only when the first alert actually needs to
+    /// be posted, so a quiet install never sees a prompt.
+    private func post(_ alerts: [RunwayAlert]) async {
+        let center = UNUserNotificationCenter.current()
+        let status = await center.notificationSettings().authorizationStatus
+
+        if status == .notDetermined {
+            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        } else if status != .authorized, status != .provisional {
+            return
+        }
+
+        for alert in alerts {
+            let content = UNMutableNotificationContent()
+            content.title = alert.title
+            content.body = alert.body
+            content.sound = .default
+            content.threadIdentifier = "\(alert.provider.rawValue).\(alert.windowID)"
+            let request = UNNotificationRequest(identifier: alert.id, content: content, trigger: nil)
+            try? await center.add(request)
+        }
     }
 
     @objc private func quit() {
