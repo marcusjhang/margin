@@ -36,18 +36,19 @@ public struct PopoverView: View {
         return HStack(spacing: 6) {
             Image(systemName: "arrow.triangle.branch")
                 .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(tint)
             Text(advice.headline)
+                .foregroundStyle(.primary)
                 .font(.caption)
                 .fontWeight(.medium)
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(tint)
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.1))
+        .background(tint.opacity(0.14))
         .help(advice.headline)
         .accessibilityElement(children: .combine)
     }
