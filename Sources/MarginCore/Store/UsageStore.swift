@@ -7,6 +7,7 @@ public final class UsageStore: ObservableObject {
     @Published public private(set) var lastUpdated: Date?
     @Published public private(set) var isRefreshing = false
     @Published public private(set) var forecasts: [String: WindowForecast] = [:]
+    @Published public private(set) var advice: RoutingAdvice?
     @Published public private(set) var backfill: BackfillReport?
 
     public var refreshInterval: TimeInterval {
@@ -38,7 +39,9 @@ public final class UsageStore: ObservableObject {
         self.refreshInterval = 0
         self.snapshots = previewSnapshots
         self.forecasts = forecasts
-        self.lastUpdated = Date()
+        let now = Date()
+        self.lastUpdated = now
+        self.advice = RoutingAdvisor.advice(snapshots: previewSnapshots, forecasts: forecasts, now: now)
     }
 
     public func start() {
@@ -87,32 +90,34 @@ public final class UsageStore: ObservableObject {
     }
 
     private func analyze(now: Date) {
-        guard let history else { return }
-
-        let newSamples = snapshots.flatMap { snapshot in
-            snapshot.windows.map {
-                UsageSample(provider: snapshot.provider, windowID: $0.id, usedPercent: $0.usedPercent, timestamp: now)
-            }
-        }
-        history.record(newSamples)
-
-        var forecasts: [String: WindowForecast] = [:]
-
-        for snapshot in snapshots {
-            for window in snapshot.windows {
-                let key = WindowForecast.key(provider: snapshot.provider, windowID: window.id)
-                let samples = history.samples(
-                    provider: snapshot.provider,
-                    windowID: window.id,
-                    since: windowStart(window, now: now)
-                )
-                if let forecast = ForecastEngine.forecast(for: window, samples: samples, now: now) {
-                    forecasts[key] = forecast
+        if let history {
+            let newSamples = snapshots.flatMap { snapshot in
+                snapshot.windows.map {
+                    UsageSample(provider: snapshot.provider, windowID: $0.id, usedPercent: $0.usedPercent, timestamp: now)
                 }
             }
+            history.record(newSamples)
+
+            var forecasts: [String: WindowForecast] = [:]
+
+            for snapshot in snapshots {
+                for window in snapshot.windows {
+                    let key = WindowForecast.key(provider: snapshot.provider, windowID: window.id)
+                    let samples = history.samples(
+                        provider: snapshot.provider,
+                        windowID: window.id,
+                        since: windowStart(window, now: now)
+                    )
+                    if let forecast = ForecastEngine.forecast(for: window, samples: samples, now: now) {
+                        forecasts[key] = forecast
+                    }
+                }
+            }
+
+            self.forecasts = forecasts
         }
 
-        self.forecasts = forecasts
+        advice = RoutingAdvisor.advice(snapshots: snapshots, forecasts: forecasts, now: now)
     }
 
     static let backfillKey = "ai.margin.didBackfill"

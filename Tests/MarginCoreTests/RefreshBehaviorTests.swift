@@ -192,6 +192,32 @@ final class RefreshBehaviorTests: XCTestCase {
         XCTAssertGreaterThan(forecast?.burnRatePerHour ?? 0, 0)
     }
 
+    func testAdviceIsPublishedAfterRefresh() async {
+        let claude = StubProvider(id: .claude, results: [snapshot(.claude, 82)])
+        let codex = StubProvider(id: .codex, results: [snapshot(.codex, 16)])
+        let store = UsageStore(providers: [claude, codex], history: .inMemory())
+        XCTAssertNil(store.advice)
+
+        await store.refresh()
+
+        XCTAssertEqual(store.advice?.recommended, .codex)
+        XCTAssertNotNil(store.advice?.headline)
+
+        let next = StubProvider(id: .claude, results: [snapshot(.claude, 96)])
+        let store2 = UsageStore(providers: [next], history: .inMemory())
+        await store2.refresh()
+        XCTAssertEqual(store2.advice?.recommended, .claude)
+    }
+
+    func testAdviceIsPresentForPreviewSnapshots() throws {
+        let store = UsageStore(
+            previewSnapshots: [snapshot(.claude, 40), snapshot(.codex, 12)],
+            forecasts: [:]
+        )
+        let advice = try XCTUnwrap(store.advice)
+        XCTAssertEqual(advice.recommended, .codex)
+    }
+
     func testForcedRefreshIsPassedToProviders() async {
         let claude = StubProvider(id: .claude, results: [snapshot(.claude, 1)])
         let store = UsageStore(providers: [claude], history: .inMemory())

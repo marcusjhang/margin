@@ -13,6 +13,10 @@ public struct PopoverView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
+            if let advice = store.advice {
+                advisorBanner(advice)
+                Divider()
+            }
             header
             Divider()
             content
@@ -22,6 +26,30 @@ public struct PopoverView: View {
             }
         }
         .frame(width: 300)
+    }
+
+    /// One line of cross-provider advice: which subscription to use, or why
+    /// both are constrained. Tinted by severity and hidden when there is
+    /// nothing to advise.
+    private func advisorBanner(_ advice: RoutingAdvice) -> some View {
+        let tint = Theme.tint(for: advice.severity)
+        return HStack(spacing: 6) {
+            Image(systemName: "arrow.triangle.branch")
+                .font(.system(size: 10, weight: .semibold))
+            Text(advice.headline)
+                .font(.caption)
+                .fontWeight(.medium)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(tint)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.1))
+        .help(advice.headline)
+        .accessibilityElement(children: .combine)
     }
 
     private var selected: ProviderSnapshot? {
