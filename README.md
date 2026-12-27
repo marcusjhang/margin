@@ -64,9 +64,15 @@ set, see [Releasing](#releasing)):
 VERSION=1.0.0 ./Scripts/package.sh   # writes dist/Margin-1.0.0.dmg
 ```
 
-Open the DMG and drag **Margin** to Applications. An unsigned build triggers a
-Gatekeeper warning: right-click the app and choose **Open** once, or run
-`xattr -dr com.apple.quarantine /Applications/Margin.app`.
+Open the DMG and drag **Margin** to Applications. Margin is not notarized yet, so
+macOS blocks the first launch of a downloaded copy. To allow it:
+
+1. Open Margin once and dismiss the warning.
+2. Go to **System Settings → Privacy & Security**, scroll to **Security**, and
+   click **Open Anyway**. (On macOS 14 you can right-click the app and choose
+   **Open** instead.)
+
+Or run `xattr -dr com.apple.quarantine /Applications/Margin.app`.
 
 ### Download (from the first release)
 

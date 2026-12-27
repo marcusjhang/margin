@@ -76,4 +76,5 @@ jobs:
           files: |
             dist/*.dmg
             dist/margin.rb
+          body_path: Docs/RELEASE_NOTES.md
           generate_release_notes: true
