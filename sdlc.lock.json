@@ -1,0 +1,53 @@
+{
+  "adapter_sha256": "fa614e6c1b7edf656e26d7bb1a8a1f14ccf0c1612374b05554e7d44a45add976",
+  "files": {
+    ".claude/settings.json": {
+      "owner": "block",
+      "sha256": "54b6ce52132d7aea43e8f889247e610ed60890cf15a25b9339b751ebb6c361f7"
+    },
+    ".claude/skills/ship-change/SKILL.md": {
+      "owner": "vendored",
+      "sha256": "a7fdd48999ff746ec66cbc4a31b6c5e54fd954c474baee5b106f91559751f5f9"
+    },
+    ".claude/skills/verify-margin/SKILL.md": {
+      "owner": "seeded",
+      "sha256": "f3667e88d70a11f6f08da4d3c2401515702dfa5005b4a56f11c09b3e2887fb44"
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "base": "<!-- Title: type(scope): subject. Keep every heading, in this order. Write `None: <reason>` when one does not apply.\n     Long logs go in a PR comment. The `pr-gate` check fails on a missing, empty or reordered section. -->\nFixes #\n\n## Why\n\n## What changed\n\n## Scope\n\n## Tradeoffs\n\n## Blast Radius\n\n## Verification\n<!-- Tests first: name the test that failed before the change and passes now, or `none, <reason>`. -->\nTests first:\n",
+      "owner": "managed",
+      "sha256": "b7912d73ceb45b8a6224c97631fbf7fa6f60efd361f83872434eacdef0fbfe95"
+    },
+    ".github/PULL_REQUEST_TEMPLATE/tiny.md": {
+      "base": "<!-- Tiny = copy, styling or docs only. No logic and no protected path; the `pr-gate` check rejects anything else. -->\nSize: tiny\n\n## What changed\n\n## Verification\n<!-- What you looked at, and how. -->\n",
+      "owner": "managed",
+      "sha256": "4f5017754d903ed76acb4ed7fe473d7e9c9840da7593a4e55d3d85055e0b510c"
+    },
+    "AGENTS.md": {
+      "owner": "block",
+      "sha256": "9bf6574a9770d3dad196f87c22d2e10b208d7350df63237b62606ba87c3403ee"
+    },
+    "REVIEW.md": {
+      "owner": "block",
+      "sha256": "4d9d2627c9bb8ccb754845579e6373cee2eb1511bdf2a9922fe925f438368aa7"
+    },
+    "docs/SDLC.md": {
+      "owner": "block",
+      "sha256": "6cad58ecdeb29913364f0c03f052c1addb8c7406237c49a74942e844097be7e7"
+    },
+    "scripts/pr-gate/config.json": {
+      "owner": "vendored",
+      "sha256": "b38f4c9d190879fc32784d0244d5bca49442ca9ef70c5ed5ea1066f203c4f590"
+    },
+    "scripts/pr-gate/pr_gate.py": {
+      "owner": "vendored",
+      "sha256": "3933047fe9f1be8702988f71596f4f01f80915f8e3ac148553d253f37366eaa5"
+    },
+    "scripts/pr-gate/release.py": {
+      "owner": "vendored",
+      "sha256": "2cf38cadae088da155fc3162ea1a71c4450cfbc59eb36d03e5cccee37896be5e"
+    }
+  },
+  "schema": "psf.sdlc-lock/v1",
+  "template": "0.2.0"
+}

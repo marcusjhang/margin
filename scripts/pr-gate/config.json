@@ -1,0 +1,57 @@
+{
+  "check": [
+    "make test",
+    "bash Scripts/package.sh"
+  ],
+  "ci_checks": [],
+  "verify": {
+    "surfaces": [
+      "app"
+    ],
+    "screenshots": true
+  },
+  "tests": [
+    "tests/**",
+    "test/**",
+    "**/tests/**",
+    "**/test_*.py",
+    "**/*_test.py",
+    "**/*Tests/**",
+    "**/*UITests/**",
+    "**/*Tests.swift"
+  ],
+  "tiny": [
+    "docs/**/*.md",
+    "*.md",
+    "**/*.svg",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.webp",
+    "**/*.strings",
+    "**/*.xcstrings",
+    "**/*.xcassets/**",
+    "Docs/**/*.md"
+  ],
+  "docs": [
+    "docs/**/*.md",
+    "*.md",
+    "Docs/**/*.md"
+  ],
+  "protected": [
+    ".github/**",
+    ".claude/**",
+    ".agents/**",
+    "scripts/**",
+    "AGENTS.md",
+    "**/AGENTS.md",
+    "CLAUDE.md",
+    "**/CLAUDE.md",
+    "REVIEW.md",
+    "docs/SDLC.md",
+    "sdlc.yml",
+    "sdlc.lock.json",
+    "psf.lock.json",
+    "Scripts/**"
+  ],
+  "adapter_sha256": "fa614e6c1b7edf656e26d7bb1a8a1f14ccf0c1612374b05554e7d44a45add976"
+}
