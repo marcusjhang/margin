@@ -17,7 +17,7 @@ public struct CodexProvider: UsageProvider {
                 provider: .codex,
                 planLabel: usage.planLabel,
                 windows: usage.windows,
-                provenance: .live,
+                provenance: usage.provenance(at: Date()),
                 updatedAt: usage.fetchedAt
             )
         }

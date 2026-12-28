@@ -19,10 +19,10 @@ public struct RunwayAlert: Sendable, Equatable, Identifiable {
     public let body: String
 
     /// Stable identity for dedupe and for replacing an already-delivered
-    /// notification. Reset timestamps are bucketed to the minute because a
+    /// notification. Reset timestamps are rounded to the nearest minute because a
     /// provider can hand back the same period with a few seconds of jitter.
     public var id: String {
-        let period = resetsAt.map { String(Int(($0.timeIntervalSince1970 / 60).rounded(.down))) } ?? "none"
+        let period = resetsAt.map { String(Int(($0.timeIntervalSince1970 / 60).rounded())) } ?? "none"
         return "\(provider.rawValue)|\(windowID)|\(period)|\(threshold.rawValue)"
     }
 }
@@ -69,7 +69,7 @@ public final class RunwayAlertPlanner {
         var results: [RunwayAlert] = []
 
         for snapshot in snapshots {
-            guard let window = snapshot.bindingWindow else { continue }
+            guard let window = snapshot.bindingWindow(at: now) else { continue }
             let key = WindowForecast.key(provider: snapshot.provider, windowID: window.id)
             let applicable = candidates(
                 snapshot: snapshot,

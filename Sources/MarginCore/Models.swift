@@ -89,6 +89,12 @@ public struct UsageWindow: Identifiable, Sendable, Equatable {
         reportedSeverity ?? Severity.level(for: usedPercent)
     }
 
+    /// The period this number belongs to is over, so it says nothing about
+    /// current usage. Happens with local data the CLI has not updated since.
+    public func hasLapsed(at now: Date) -> Bool {
+        resetsAt.map { $0 <= now } ?? false
+    }
+
     public var clampedPercent: Double { min(max(usedPercent, 0), 100) }
     public var fraction: Double { clampedPercent / 100 }
 
@@ -176,8 +182,11 @@ public struct ProviderSnapshot: Identifiable, Sendable, Equatable {
 
     public var id: String { provider.rawValue }
 
-    public var bindingWindow: UsageWindow? {
-        windows.max { $0.usedPercent < $1.usedPercent }
+    public var bindingWindow: UsageWindow? { bindingWindow(at: Date()) }
+
+    /// The most used window whose period is still running.
+    public func bindingWindow(at now: Date) -> UsageWindow? {
+        windows.filter { !$0.hasLapsed(at: now) }.max { $0.usedPercent < $1.usedPercent }
     }
 
     public var severity: Severity {

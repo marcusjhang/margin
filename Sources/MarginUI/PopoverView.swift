@@ -86,7 +86,7 @@ public struct PopoverView: View {
                         .frame(width: 5, height: 5)
                         .help(snapshot.provenance == .live
                               ? "Live from the provider"
-                              : "From local files on this Mac")
+                              : "Last known usage, not live")
                     // Shows when we last checked (updates on Refresh). Turns
                     // amber when the underlying data is old, so a fresh check
                     // of stale data can't look fresh.
@@ -124,7 +124,7 @@ public struct PopoverView: View {
                 }
 
                 if let credits = snapshot.credits,
-                   credits.enabled || snapshot.windows.contains(where: { $0.usedPercent >= 99.5 }) {
+                   credits.enabled || snapshot.windows.contains(where: { $0.usedPercent >= 99.5 && !$0.hasLapsed(at: Date()) }) {
                     Divider().padding(.leading, 14)
                     CreditsRow(credits: credits)
                 }

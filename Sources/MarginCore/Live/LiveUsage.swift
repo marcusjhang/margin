@@ -13,6 +13,11 @@ struct LiveUsage {
         self.credits = credits
         self.fetchedAt = fetchedAt
     }
+
+    /// A kept value stops being "live" once several refreshes have failed.
+    func provenance(at now: Date) -> Provenance {
+        now.timeIntervalSince(fetchedAt) < 600 ? .live : .cached
+    }
 }
 
 /// Cache of live results that also bounds how often we hit the endpoints.

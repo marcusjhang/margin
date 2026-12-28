@@ -20,9 +20,14 @@ enum ClaudeLiveClient {
         }
         cache.noteAttempt(.claude)
 
-        // One keychain read per fetch, cached across fetches: the same parsed
-        // blob supplies both the token and the plan label.
-        if let credential = ClaudeCredentials.oauth(), let token = validToken(credential) {
+        // At most one keychain read per fetch, cached across fetches: the same
+        // parsed blob supplies both the token and the plan label. An expired
+        // token is re-read, since the CLI may have refreshed it.
+        var credential = ClaudeCredentials.oauth()
+        if let cached = credential, validToken(cached) == nil {
+            credential = ClaudeCredentials.oauth(forceReload: true)
+        }
+        if let credential, let token = validToken(credential) {
             switch await fetch(token: token, session: session) {
             case .success(let data):
                 if let parsed = parse(data: data, planLabel: credential.planLabel) {

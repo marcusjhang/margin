@@ -99,10 +99,10 @@ public enum CodexRolloutScanner {
         let start = size > maxBytes ? size - maxBytes : 0
         try? handle.seek(toOffset: start)
 
-        guard let data = try? handle.readToEnd(),
-              let text = String(data: data, encoding: .utf8) else {
-            return nil
-        }
+        guard let data = try? handle.readToEnd() else { return nil }
+        // Lossy on purpose: the cut can fall inside a multi-byte character,
+        // which only damages the partial first line dropped below.
+        let text = String(decoding: data, as: UTF8.self)
 
         var lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         if start > 0, !lines.isEmpty { lines.removeFirst() }

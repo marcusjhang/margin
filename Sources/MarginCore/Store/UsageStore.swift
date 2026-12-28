@@ -92,7 +92,7 @@ public final class UsageStore: ObservableObject {
     private func analyze(now: Date) {
         if let history {
             let newSamples = snapshots.flatMap { snapshot in
-                snapshot.windows.map {
+                snapshot.windows.filter { !$0.hasLapsed(at: now) }.map {
                     UsageSample(provider: snapshot.provider, windowID: $0.id, usedPercent: $0.usedPercent, timestamp: now)
                 }
             }
@@ -101,7 +101,7 @@ public final class UsageStore: ObservableObject {
             var forecasts: [String: WindowForecast] = [:]
 
             for snapshot in snapshots {
-                for window in snapshot.windows {
+                for window in snapshot.windows where !window.hasLapsed(at: now) {
                     let key = WindowForecast.key(provider: snapshot.provider, windowID: window.id)
                     let samples = history.samples(
                         provider: snapshot.provider,

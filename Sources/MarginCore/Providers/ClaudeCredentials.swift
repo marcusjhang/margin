@@ -18,13 +18,13 @@ public enum ClaudeCredentials {
     /// counter to prove the blob is read once.
     static var blobReader: () -> Data? = { rawJSON() }
 
-    /// The stored OAuth blob, read at most once per process.
+    /// The stored OAuth blob, read once and kept until it expires or fails.
     ///
     /// Reading the keychain means spawning `/usr/bin/security` (plus the
     /// Security framework it loads), so the parsed result is cached for the
-    /// process lifetime instead of on every fetch. `forceReload` re-reads after
-    /// a failure — e.g. a 401, once the CLI has refreshed the token — so a
-    /// rotated token is picked up without restarting the app.
+    /// process lifetime instead of on every fetch. `forceReload` re-reads once
+    /// the token has expired, and a 401 drops the cache, so a token the CLI has
+    /// rotated is picked up without restarting the app.
     static func oauth(forceReload: Bool = false) -> OAuth? {
         lock.lock()
         if !forceReload, let cached {
