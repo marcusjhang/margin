@@ -168,6 +168,8 @@ final class RefreshBehaviorTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(claude.loads, 2)
 
         store.stop()
+        // A refresh already under way may still finish; let it, then expect silence.
+        try? await Task.sleep(for: .milliseconds(100))
         let afterStop = claude.loads
         try? await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(claude.loads, afterStop, "no ticks after stop()")
