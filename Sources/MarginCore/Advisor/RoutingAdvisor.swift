@@ -36,7 +36,9 @@ public enum RoutingAdvisor {
     ) -> RoutingAdvice? {
         let entries: [AdvisorEntry] = snapshots.compactMap { snapshot in
             guard let window = snapshot.bindingWindow(at: now) else { return nil }
+            // Only act on forecasts the usage rows and alerts would also show.
             let forecast = forecasts[WindowForecast.key(provider: snapshot.provider, windowID: window.id)]
+                .flatMap { $0.isReliable ? $0 : nil }
             return AdvisorEntry(snapshot: snapshot, window: window, forecast: forecast)
         }
         guard !entries.isEmpty else { return nil }

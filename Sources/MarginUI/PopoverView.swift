@@ -136,9 +136,13 @@ public struct PopoverView: View {
 
     private var emptyState: some View {
         VStack(spacing: 5) {
-            Text("Nothing to show yet")
+            // Until the first check is done, there is nothing to conclude yet.
+            let checked = store.lastUpdated != nil
+            Text(checked ? "Nothing to show yet" : "Checking your usage…")
                 .font(.headline)
-            Text("Sign in to Claude Code or Codex on this Mac once, and Margin will show your usage.")
+            Text(checked
+                ? "Sign in to Claude Code or Codex on this Mac once, and Margin will show your usage."
+                : "This takes a few seconds the first time.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
