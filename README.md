@@ -45,7 +45,39 @@ first time an alert needs to be posted.
 
 ## Install
 
-There is no published release yet, so for now Margin is built from source.
+Requires macOS 14 or later, Apple silicon or Intel.
+
+1. Download `Margin-1.0.0.dmg` from [Releases](https://github.com/marcusjhang/margin/releases).
+2. Open it and drag **Margin** to Applications.
+3. Open Margin. It appears in the menu bar, not in the Dock.
+
+### Opening it the first time
+
+Margin is free and **not signed or notarized by Apple**, so macOS cannot check who made it and blocks the first launch.
+To allow it:
+
+1. Open Margin once and dismiss the warning.
+2. Go to **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway**. (On macOS 14 you
+   can right-click the app and choose **Open** instead.)
+
+Or run `xattr -dr com.apple.quarantine /Applications/Margin.app`.
+
+To check the download first, run `shasum -a 256 ~/Downloads/Margin-1.0.0.dmg` and compare the result with the checksum
+in the release notes. If you would rather not run an unsigned app, build it from source.
+
+### Update
+
+Margin does not check for updates. To update, quit Margin (right-click its menu bar icon → **Quit Margin**), then install
+the new version over the old one. Your settings and history stay. macOS asks you to allow the new copy once.
+
+### Remove
+
+Quit Margin and move it from Applications to the Trash. To delete its data as well:
+
+```sh
+rm -r ~/Library/Application\ Support/Margin   # usage history
+defaults delete ai.margin.app                 # settings
+```
 
 ### Build from source
 
@@ -55,29 +87,15 @@ Requires macOS 14+, Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeG
 brew install xcodegen
 make run     # generate, build, and launch
 make test    # unit + local integration tests
+VERSION=1.0.0 ./Scripts/package.sh   # the release DMG, in dist/
 ```
 
-To build the same DMG a release would ship (unsigned unless signing env vars are
-set, see [Releasing](#releasing)):
+## Privacy
 
-```sh
-VERSION=1.0.0 ./Scripts/package.sh   # writes dist/Margin-1.0.0.dmg
-```
-
-Open the DMG and drag **Margin** to Applications. Margin is not notarized yet, so
-macOS blocks the first launch of a downloaded copy. To allow it:
-
-1. Open Margin once and dismiss the warning.
-2. Go to **System Settings → Privacy & Security**, scroll to **Security**, and
-   click **Open Anyway**. (On macOS 14 you can right-click the app and choose
-   **Open** instead.)
-
-Or run `xattr -dr com.apple.quarantine /Applications/Margin.app`.
-
-### Download (from the first release)
-
-Once a `v*` tag is published, the release workflow attaches `Margin-x.y.z.dmg`
-and a `margin.rb` Homebrew cask to [Releases](../../releases).
+- No account, no analytics, no telemetry, no crash reports.
+- Margin contacts only the two provider endpoints listed below, each with the token its own CLI saved. It never changes
+  or stores a token.
+- It keeps a history of usage percentages in `~/Library/Application Support/Margin`, on your Mac only, for the forecasts.
 
 ## Where the data comes from
 
@@ -162,9 +180,11 @@ xcodebuild -scheme MarginPreview -configuration Debug -derivedDataPath .build bu
 
 ### Releasing
 
-Push a tag (`v1.0.0`). `.github/workflows/release.yml` builds the DMG and
-attaches it to a GitHub Release. Add these repository secrets to sign and
-notarize (all optional):
+Build the DMG from the commit you will tag (`VERSION=1.0.0 ./Scripts/package.sh`), test that exact file, then attach it to
+a GitHub Release for the tag with its SHA-256 in the notes.
+
+`.github/workflows/release.yml` can build and publish instead. It only runs when started by hand on a tag. Add these
+repository secrets to sign and notarize (all optional):
 
 `MACOS_CERTIFICATE_P12`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
 `DEVELOPER_ID_APPLICATION`, `DEVELOPMENT_TEAM`, `APPLE_ID`, `APPLE_TEAM_ID`,
