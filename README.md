@@ -26,7 +26,7 @@ advice, and low-runway notifications.
 
 - [x] **M0** — scaffold, XcodeGen, CI
 - [x] **M1** — local providers (Claude cache, Codex rollout logs)
-- [x] **M2** — menu bar glyph, popover, settings, provenance labels
+- [x] **M2** — menu bar glyph, popover, provenance labels
 - [x] **M3** — forecast engine + routing advisor + history
 - [x] **M4** — low-runway notifications
 
@@ -39,7 +39,7 @@ advice, and low-runway notifications.
 
 Margin can post one local notification when a provider's binding window crosses
 80% or 95%, and when its forecast says it will cap before the reset. Each alert
-fires once per window per reset period. Right-click the menu bar icon and toggle
+fires at most once per window per reset period. Right-click the menu bar icon and toggle
 **Notify when running low** (on by default); authorization is requested the
 first time an alert needs to be posted.
 
@@ -107,8 +107,12 @@ token that is already on your Mac — it never refreshes or writes a credential:
 | Claude | `api.anthropic.com/api/oauth/usage` | access token in the login Keychain (`Claude Code-credentials`) |
 | Codex | `chatgpt.com/backend-api/wham/usage` | access token in `~/.codex/auth.json` |
 
-Requests are read-only, fire at most once every couple of minutes, and fall back
-silently. A green dot in the panel means the numbers are live.
+Requests are read-only and go out at most once every two minutes, or every 20 seconds when you press **Refresh**. Both
+endpoints are undocumented and can change. The Claude request identifies itself as Claude Code (`claude-code` user agent),
+the Codex one as Margin.
+
+A green dot in the panel means the numbers are live. When a window has reset and nothing newer is known, Margin shows
+"Reset, waiting for new usage" instead of the old number.
 
 > **No connect step.** Margin never asks you to log in. It reuses the credential
 > the official CLI already created, so you need to have signed in to **Claude
@@ -127,16 +131,10 @@ Margin reads what Claude Code and Codex already write to disk:
 Either way nothing is sent anywhere except the two first-party endpoints above,
 and no usage data leaves your machine.
 
-## Menu bar styles
+## Menu bar icon
 
-Pick a style in Settings:
-
-- **Dual capsules** — two fuel gauges, Claude and Codex, filling bottom-up.
-- **Binding ring** — one ring for whichever resource is most constrained.
-- **Compact text** — `C34 X16`.
-
-Severity tints the fill: provider color normally, amber at ≥75%, red at ≥90%.
-A thin tick on each bar marks linear "on pace" progress for the window.
+Two level bars, Claude on top and Codex below, that fill as each provider's most used window fills up. Point at the icon
+or click it for the details; right-click for the menu.
 
 ## Architecture
 

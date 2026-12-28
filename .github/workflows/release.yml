@@ -16,6 +16,14 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
+      - name: Only on a tag that has no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_TYPE" == "tag" ]] || { echo "Run this on a tag."; exit 1; }
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$GITHUB_REF_NAME is already released; not replacing a tested DMG."; exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.6.0
         with:

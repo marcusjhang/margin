@@ -3,7 +3,7 @@ Margin shows how much Claude and Codex usage you have left, from your Mac's menu
 - Live usage for Claude and Codex, using the sign-in their CLIs already created
 - Forecasts that say whether you will run out before the reset
 - A suggestion for which provider to use now
-- One notification when a window runs low
+- Notifications when a window runs low, which you can turn off
 - Local-first: no Margin account and no telemetry
 
 **Requires** macOS 14 or later, Apple silicon or Intel.
