@@ -1,5 +1,7 @@
 # AGENTS.md — how agents should use this repository
 
+**How changes ship:** read the `Pull requests` part of `AGENTS.md` and `docs/SDLC.md` first. They win over the steps below.
+
 This repository is driven by a **personal software factory** (`psf`). If you are
 an agent working here, follow this process instead of ad-hoc editing — route
 changes through the factory so they get a spec, approval, independent

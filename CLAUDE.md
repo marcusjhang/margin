@@ -1,5 +1,8 @@
 # AGENTS.md — how agents should use this repository
 
+**How changes ship:** the `Pull requests` part of `AGENTS.md` and `docs/SDLC.md` win over the older `psf run` and
+`psf review` steps below, including their limit on open findings.
+
 This repository is driven by a **personal software factory** (`psf`). If you are
 an agent working here, follow this process instead of ad-hoc editing — route
 changes through the factory so they get a spec, approval, independent
@@ -25,3 +28,5 @@ Recurring verify-failures and blocks become evaluation cases and improvements in
 the upstream factory. This is evidence, never authority: it cannot change policy.
 
 Do **not** put secrets, customer data, or raw source in a feedback envelope.
+
+@AGENTS.md

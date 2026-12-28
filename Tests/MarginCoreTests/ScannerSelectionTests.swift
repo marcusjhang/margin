@@ -97,6 +97,17 @@ final class ScannerSelectionTests: XCTestCase {
         XCTAssertEqual(snapshot.windows.first?.usedPercent, 63)
     }
 
+    func testTailMayStartInsideAMultiByteCharacter() throws {
+        // Three neighbouring paddings: at least two put the cut inside a "€".
+        for padding in 0..<3 {
+            let root = try makeRoot()
+            let filler = #"{"note":""# + String(repeating: "x", count: padding) + String(repeating: "€", count: 120_000) + #""}"#
+            try write([filler, tokenCount(percent: 63, minutes: 10080, plan: "pro", at: "2026-09-18T10:00:00Z")],
+                      to: root, name: "big.jsonl", modified: 9000)
+            XCTAssertEqual(CodexRolloutScanner.latestSnapshot(root: root)?.windows.first?.usedPercent, 63, "padding \(padding)")
+        }
+    }
+
     // MARK: Backfill samples
 
     func testSamplesFilterByFileRecencyAndIncludeCapError() throws {

@@ -35,8 +35,10 @@ public enum RoutingAdvisor {
         now: Date = Date()
     ) -> RoutingAdvice? {
         let entries: [AdvisorEntry] = snapshots.compactMap { snapshot in
-            guard let window = snapshot.bindingWindow else { return nil }
+            guard let window = snapshot.bindingWindow(at: now) else { return nil }
+            // Only act on forecasts the usage rows and alerts would also show.
             let forecast = forecasts[WindowForecast.key(provider: snapshot.provider, windowID: window.id)]
+                .flatMap { $0.isReliable ? $0 : nil }
             return AdvisorEntry(snapshot: snapshot, window: window, forecast: forecast)
         }
         guard !entries.isEmpty else { return nil }
@@ -46,7 +48,8 @@ public enum RoutingAdvisor {
 
         if capped.count == entries.count {
             let reset = entries.compactMap { $0.window.resetsAt }.min()
-            let headline = reset.map { "Both capped — reset \(UsageFormat.countdown(until: $0, now: now))" } ?? "Both capped"
+            let who = entries.count == 1 ? "\(name(entries[0])) capped" : "Both capped"
+            let headline = reset.map { "\(who) — reset \(UsageFormat.countdown(until: $0, now: now))" } ?? who
             return RoutingAdvice(kind: .bothConstrained, recommended: nil, headline: headline, severity: .critical)
         }
 

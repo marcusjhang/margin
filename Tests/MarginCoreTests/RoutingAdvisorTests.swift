@@ -37,6 +37,20 @@ final class RoutingAdvisorTests: XCTestCase {
         XCTAssertTrue(advice.headline.contains("caps in"))
     }
 
+    func testUnreliableForecastDoesNotRaiseAnAlarm() throws {
+        // One jump between two readings projects a cap, but is not evidence.
+        let claude = snapshot(.claude, used: 40)
+        let codex = snapshot(.codex, used: 16)
+        let key = WindowForecast.key(provider: .claude, windowID: "seven_day")
+        let guess = WindowForecast(burnRatePerHour: 300, timeToCap: 540, projectedEndPercent: 900, probabilityOfCap: 0.9, sampleCount: 2, isReliable: false)
+
+        for snapshots in [[claude], [claude, codex]] {
+            let advice = try XCTUnwrap(RoutingAdvisor.advice(snapshots: snapshots, forecasts: [key: guess], now: now))
+            XCTAssertFalse(advice.headline.contains("caps in"), advice.headline)
+            XCTAssertEqual(advice.severity, .normal)
+        }
+    }
+
     func testCappedProviderStepsAside() throws {
         let claude = snapshot(.claude, used: 100)
         let codex = snapshot(.codex, used: 20)

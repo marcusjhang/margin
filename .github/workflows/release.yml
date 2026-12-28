@@ -1,8 +1,8 @@
 name: Release
 
+# Started by hand on a tag, so pushing a tag never publishes a build nobody has tested.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,6 +16,14 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
+      - name: Only on a tag that has no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_TYPE" == "tag" ]] || { echo "Run this on a tag."; exit 1; }
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$GITHUB_REF_NAME is already released; not replacing a tested DMG."; exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.6.0
         with:
@@ -55,25 +63,9 @@ jobs:
           chmod +x Scripts/package.sh
           VERSION="${VERSION#v}" ./Scripts/package.sh
 
-      - name: Generate Homebrew cask
-        env:
-          VERSION: ${{ github.ref_name }}
-          REPO: ${{ github.repository }}
-        run: |
-          VERSION="${VERSION#v}"
-          DMG="dist/Margin-$VERSION.dmg"
-          SHA="$(shasum -a 256 "$DMG" | awk '{print $1}')"
-          sed \
-            -e "s/{{VERSION}}/$VERSION/g" \
-            -e "s/{{SHA256}}/$SHA/g" \
-            -e "s#{{URL}}#https://github.com/$REPO/releases/download/v$VERSION/Margin-$VERSION.dmg#g" \
-            -e "s#{{HOMEPAGE}}#https://github.com/$REPO#g" \
-            Casks/margin.rb.tmpl > dist/margin.rb
-          echo "cask sha256: $SHA"
-
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.2.2
         with:
           files: |
             dist/*.dmg
-            dist/margin.rb
+          body_path: Docs/RELEASE_NOTES.md
           generate_release_notes: true

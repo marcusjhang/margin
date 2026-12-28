@@ -41,10 +41,22 @@ xcodebuild \
   -derivedDataPath "$DERIVED" \
   MARKETING_VERSION="$VERSION" \
   CURRENT_PROJECT_VERSION="$BUILD" \
+  DEPLOYMENT_POSTPROCESSING=YES \
+  STRIP_INSTALLED_PRODUCT=YES \
+  STRIP_STYLE=debugging \
   "${SIGN_ARGS[@]}" \
   build
 
 APP_PATH="$DERIVED/Build/Products/Release/$APP_NAME.app"
+
+# Debug symbols carry the paths of the machine that built them.
+for arch in arm64 x86_64; do
+  if nm -ap -arch "$arch" "$APP_PATH/Contents/MacOS/$APP_NAME" | grep "/Users/" >/dev/null ||
+     strings -a -arch "$arch" "$APP_PATH/Contents/MacOS/$APP_NAME" | grep "/Users/" >/dev/null; then
+    echo "error: the $arch binary contains local build paths" >&2
+    exit 1
+  fi
+done
 
 if [[ -n "${DEVELOPER_ID_APPLICATION:-}" ]]; then
   echo "Signing app with hardened runtime…"

@@ -83,7 +83,9 @@ struct WindowRow: View {
     var creditsAvailable: Bool = false
 
     var body: some View {
-        let tint = Theme.tint(for: window.severity)
+        // A finished period's number is not current usage, so don't show it.
+        let lapsed = window.hasLapsed(at: Date())
+        let tint = lapsed ? Color.secondary : Theme.tint(for: window.severity)
 
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -94,23 +96,24 @@ struct WindowRow: View {
                 Text(window.label.capitalized)
                     .font(.headline)
                 Spacer(minLength: 8)
-                Text(UsageFormat.percent(window.usedPercent))
+                Text(lapsed ? "–" : UsageFormat.percent(window.usedPercent))
+                    .accessibilityLabel(lapsed ? "unknown" : UsageFormat.percent(window.usedPercent))
                     .font(.title3)
                     .fontWeight(.semibold)
                     .monospacedDigit()
                     .foregroundStyle(tint)
             }
 
-            CapacityBar(fraction: window.fraction, color: tint)
+            CapacityBar(fraction: lapsed ? 0 : window.fraction, color: tint)
 
             HStack(spacing: 8) {
                 if let resetsAt = window.resetsAt {
-                    Text(resetsAt <= Date()
-                        ? "Resetting now"
+                    Text(lapsed
+                        ? "Reset, waiting for new usage"
                         : "Resets in \(UsageFormat.countdown(until: resetsAt))")
                 }
                 Spacer(minLength: 8)
-                if let trailing = WindowStatus.trailing(
+                if !lapsed, let trailing = WindowStatus.trailing(
                     usedPercent: window.usedPercent,
                     forecast: forecast,
                     creditsAvailable: creditsAvailable

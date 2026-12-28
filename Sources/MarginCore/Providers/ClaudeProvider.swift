@@ -17,7 +17,7 @@ public struct ClaudeProvider: UsageProvider {
                 provider: .claude,
                 planLabel: usage.planLabel,
                 windows: usage.windows,
-                provenance: .live,
+                provenance: usage.provenance(at: Date()),
                 updatedAt: usage.fetchedAt,
                 credits: usage.credits
             )
